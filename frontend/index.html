@@ -1,0 +1,692 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentDesk AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0b1020;
+    color: #f1f5f9;
+    min-height: 100vh;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    background: #11182b;
+    padding: 25px 18px;
+    border-right: 1px solid #25304a;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 40px;
+}
+
+.logo span {
+    color: #8b7cff;
+}
+
+.nav-title {
+    color: #8490a8;
+    font-size: 11px;
+    margin: 25px 0 12px;
+    letter-spacing: 1px;
+}
+
+.nav-item {
+    padding: 13px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    color: #b7c2d8;
+    cursor: pointer;
+}
+
+.nav-item.active,
+.nav-item:hover {
+    background: #242d49;
+    color: white;
+}
+
+.sidebar-bottom {
+    margin-top: 55px;
+    color: #8490a8;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.main {
+    flex: 1;
+    padding: 30px;
+    min-width: 0;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font-size: 25px;
+}
+
+.header p {
+    color: #8490a8;
+    margin-top: 7px;
+}
+
+.status {
+    background: #123c32;
+    color: #56e6b1;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: #151e33;
+    border: 1px solid #27334d;
+    padding: 22px;
+    border-radius: 14px;
+}
+
+.card p {
+    color: #8490a8;
+    font-size: 13px;
+}
+
+.card h2 {
+    font-size: 28px;
+    margin-top: 12px;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+    gap: 20px;
+}
+
+.panel {
+    background: #151e33;
+    border: 1px solid #27334d;
+    border-radius: 14px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.panel h3 {
+    margin-bottom: 18px;
+}
+
+.chat-box {
+    height: 350px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 15px;
+}
+
+.message {
+    padding: 13px;
+    border-radius: 10px;
+    line-height: 1.6;
+    font-size: 14px;
+    max-width: 90%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.user {
+    background: #443c91;
+    align-self: flex-end;
+}
+
+.bot {
+    background: #222e48;
+    align-self: flex-start;
+}
+
+.chat-input {
+    display: flex;
+    gap: 9px;
+}
+
+input {
+    min-width: 0;
+    flex: 1;
+    padding: 13px;
+    background: #0d1528;
+    border: 1px solid #35415c;
+    border-radius: 9px;
+    color: white;
+    outline: none;
+}
+
+button {
+    background: #7665ed;
+    border: none;
+    color: white;
+    padding: 12px 17px;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.task {
+    background: #202b43;
+    padding: 13px;
+    border-radius: 9px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.task small {
+    display: block;
+    color: #8d9ab4;
+    margin-top: 7px;
+}
+
+.task.completed {
+    opacity: 0.6;
+}
+
+.notes {
+    margin-top: 20px;
+}
+
+.note {
+    background: #202b43;
+    padding: 12px;
+    border-radius: 9px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.refresh {
+    float: right;
+    font-size: 11px;
+    padding: 7px 10px;
+}
+
+@media(max-width: 850px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .sidebar {
+        display: none;
+    }
+
+    .main {
+        padding: 18px;
+    }
+
+    .header h1 {
+        font-size: 20px;
+    }
+}
+
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.2s ease, color 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.nav-item.active {
+    background: linear-gradient(135deg, #302b65, #242d49);
+    border-color: #51479b;
+    color: #ffffff;
+}
+
+.card,
+.panel {
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover,
+.panel:hover {
+    border-color: #51479b;
+}
+
+.card h2 {
+    color: #a99cff;
+}
+
+.panel h3 {
+    font-size: 16px;
+    letter-spacing: 0.3px;
+}
+
+.chat-box {
+    scrollbar-width: thin;
+    scrollbar-color: #51479b #151e33;
+}
+
+input:focus {
+    border-color: #8b7cff;
+    box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.15);
+}
+
+button {
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+    background: #6252d4;
+    transform: translateY(-1px);
+}
+
+.task,
+.note {
+    border: 1px solid transparent;
+    transition: border-color 0.2s ease;
+}
+
+.task:hover,
+.note:hover {
+    border-color: #51479b;
+}
+
+.status {
+    white-space: nowrap;
+    border: 1px solid #21604f;
+}
+
+@media (max-width: 850px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .chat-input {
+        flex-wrap: wrap;
+    }
+
+    .chat-input button {
+        width: 100%;
+    }
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">Agent<span>Desk</span> AI</div>
+
+       <div class="nav-title">WORKSPACE</div>
+        <div class="nav-item active" onclick="goToSection('assistantPanel', this)">✦ AI Assistant</div>
+        <div class="nav-item" onclick="goToSection('tasksPanel', this)">▣ Tasks</div>
+        <div class="nav-item" onclick="goToSection('notesPanel', this)">▤ Notes</div>
+        <div class="nav-item" onclick="goToSection('activityPanel', this)">⚡ Activity Logs</div>
+
+        <div class="nav-title">SYSTEM</div>
+        <div class="nav-item">⚙ Local AI Engine</div>
+
+        <div class="sidebar-bottom">
+            Powered by Ollama<br>
+            Qwen 2.5 · 1.5B<br>
+            Local AI environment
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="header">
+            <div>
+                <h1>AI Workspace</h1>
+                <p>Your personal AI operations assistant.</p>
+            </div>
+
+            <div class="status">● Local AI Engine</div>
+        </header>
+
+        <section class="cards">
+            <div class="card">
+                <p>Total Tasks</p>
+                <h2 id="totalTasks">0</h2>
+            </div>
+
+            <div class="card">
+                <p>Completed Tasks</p>
+                <h2 id="completedTasks">0</h2>
+            </div>
+
+            <div class="card">
+                <p>Saved Notes</p>
+                <h2 id="totalNotes">0</h2>
+            </div>
+        </section>
+
+        <section class="workspace">
+
+            <div class="panel">
+                <h3>✦ AgentDesk Assistant</h3>
+
+                <div class="chat-box" id="chatBox">
+                    <div class="message bot">
+                        Hello! I'm AgentDesk, powered by Qwen 2.5.
+
+                        I can create tasks, show your tasks,
+                        complete tasks, delete tasks and
+                        save notes.
+
+                        What would you like me to do?
+                    </div>
+                </div>
+
+                <form class="chat-input" id="chatForm">
+                    <input
+                        id="userInput"
+                        type="text"
+                        placeholder="Ask AgentDesk to do something..."
+                        autocomplete="off"
+                        required
+                    >
+                    <button id="sendButton" type="submit">Send</button>
+                </form>
+            </div>
+
+            <div>
+                <div class="panel">
+                    <button class="refresh" onclick="refreshTasks()">Refresh</button>
+                    <h3>▣ My Tasks</h3>
+                    <div id="taskList">Loading tasks...</div>
+                </div>
+
+                <div class="panel notes">
+                    <button class="refresh" onclick="refreshNotes()">Refresh</button>
+                    <h3>▤ My Notes</h3>
+                    <div id="noteList">Loading notes...</div>
+                </div>
+
+                <div class="panel notes">
+    <button class="refresh" onclick="refreshActivity()">Refresh</button>
+    <h3>⚡ Agent Activity</h3>
+    <div id="activityList">Loading activity...</div>
+</div>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+const API = window.location.origin;
+
+const chatBox = document.getElementById("chatBox");
+const chatForm = document.getElementById("chatForm");
+const userInput = document.getElementById("userInput");
+const sendButton = document.getElementById("sendButton");
+
+
+function addMessage(text, type) {
+    const message = document.createElement("div");
+    message.className = "message " + type;
+    message.textContent = text;
+
+    chatBox.appendChild(message);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    return message;
+}
+
+function goToSection(sectionId, clickedItem) {
+    document.getElementById(sectionId)?.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    clickedItem.classList.add("active");
+}
+
+
+async function sendMessage(text) {
+    const response = await fetch(`${API}/chat`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: text })
+    });
+
+    if (!response.ok) {
+        throw new Error("Backend returned HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!data.success) {
+        throw new Error(data.response);
+    }
+
+    return data.response;
+}
+
+
+chatForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const text = userInput.value.trim();
+
+    if (!text) return;
+
+    addMessage(text, "user");
+
+    userInput.value = "";
+    sendButton.disabled = true;
+
+    const loading = addMessage("Qwen is thinking...", "bot");
+
+    try {
+        const result = await sendMessage(text);
+
+        loading.textContent = result;
+
+        await refreshTasks();
+        await refreshNotes();
+        await refreshActivity();
+
+    } catch (error) {
+        loading.textContent = "Error: " + error.message;
+    } finally {
+        sendButton.disabled = false;
+        userInput.focus();
+    }
+});
+
+
+async function refreshTasks() {
+    const response = await fetch(`${API}/tasks`);
+
+    if (!response.ok) {
+        throw new Error("Could not load tasks");
+    }
+
+    const tasks = await response.json();
+
+    document.getElementById("totalTasks").textContent = tasks.length;
+
+    document.getElementById("completedTasks").textContent =
+        tasks.filter(task => task.status === "completed").length;
+
+    const taskList = document.getElementById("taskList");
+    taskList.replaceChildren();
+
+    if (tasks.length === 0) {
+        taskList.textContent = "No tasks yet.";
+        return;
+    }
+
+    tasks.forEach(task => {
+        const item = document.createElement("div");
+        item.className = "task" +
+            (task.status === "completed" ? " completed" : "");
+
+        const title = document.createElement("strong");
+        title.textContent = task.title;
+
+        const details = document.createElement("small");
+        details.textContent =
+            `#${task.id} · ${task.status} · ${task.created_at}`;
+
+        item.append(title, details);
+        taskList.appendChild(item);
+    });
+}
+
+
+async function refreshNotes() {
+    const response = await fetch(`${API}/notes`);
+
+    if (!response.ok) {
+        throw new Error("Could not load notes");
+    }
+
+    const notes = await response.json();
+
+    document.getElementById("totalNotes").textContent = notes.length;
+
+    const noteList = document.getElementById("noteList");
+    noteList.replaceChildren();
+
+    if (notes.length === 0) {
+        noteList.textContent = "No notes yet.";
+        return;
+    }
+
+    notes.forEach(note => {
+        const item = document.createElement("div");
+        item.className = "note";
+
+        const title = document.createElement("strong");
+        title.textContent = note.title;
+
+        const content = document.createElement("p");
+        content.textContent = note.content;
+
+        item.append(title, content);
+        noteList.appendChild(item);
+    });
+}
+
+
+async function refreshActivity() {
+    const response = await fetch(`${API}/activity`);
+
+    if (!response.ok) {
+        throw new Error("Could not load activity logs");
+    }
+
+    const activities = await response.json();
+
+    const activityList = document.getElementById("activityList");
+    activityList.replaceChildren();
+
+    if (activities.length === 0) {
+        activityList.textContent = "No activity recorded yet.";
+        return;
+    }
+
+    activities.forEach(activity => {
+        const item = document.createElement("div");
+        item.className = "task";
+
+        const tool = document.createElement("strong");
+        tool.textContent = activity.tool_name || "Unknown tool";
+
+        const request = document.createElement("small");
+        request.textContent = "Request: " + activity.user_message;
+
+        const result = document.createElement("small");
+        result.textContent = "Result: " + activity.tool_result;
+
+        const time = document.createElement("small");
+        time.textContent = "Time: " + activity.created_at;
+
+        item.append(tool, request, result, time);
+        activityList.appendChild(item);
+    });
+}
+
+
+
+async function loadDashboard() {
+    try {
+        await refreshTasks();
+        await refreshNotes();
+        await refreshActivity();
+    } catch (error) {
+        addMessage("Dashboard error: " + error.message, "bot");
+    }
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>
