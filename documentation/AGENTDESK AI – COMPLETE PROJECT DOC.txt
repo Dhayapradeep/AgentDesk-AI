@@ -1,0 +1,748 @@
+AGENTDESK AI – COMPLETE PROJECT DOCUMENTATION
+1. Project Overview
+Project Name: AgentDesk AI
+
+Project Type: AI-powered Productivity Assistant
+
+Project Description:
+
+AgentDesk AI is an AI-powered personal productivity assistant that allows users to manage their daily tasks and notes using natural language.
+
+Instead of manually performing operations through a traditional interface, users can communicate with an AI assistant. The AI understands the user's request and decides which tool needs to be executed.
+
+The application uses a locally running Large Language Model (LLM), Qwen 2.5 1.5B, through Ollama.
+
+It uses Model Context Protocol (MCP) to connect the AI agent with backend tools. SQLite is used to store tasks, notes, and agent activity logs.
+
+The application has a web-based dashboard built using HTML, CSS, and JavaScript, with FastAPI handling backend operations.
+
+Main objective:
+
+To build a simple AI agent that can understand natural-language instructions and perform actual operations using external tools through MCP.
+2. Technologies Used
+Understand what each technology does and why it was selected.
+2.1 Python
+Purpose: Main programming language.
+
+Python handles the backend logic, AI agent implementation, database operations, and MCP integration.
+
+Why Python?
+- Simple and readable syntax.
+- Strong ecosystem for AI and machine learning.
+- Supports APIs and backend development.
+- Has libraries for working with LLMs and databases.
+- Supports asynchronous programming.
+2.2 FastAPI
+Purpose: Backend framework.
+
+FastAPI connects the frontend with the AI agent and database functionality.
+
+It provides API endpoints through which the frontend communicates with the backend.
+
+Why FastAPI?
+- Lightweight and fast.
+- Supports asynchronous operations.
+- Automatically generates API documentation.
+- Makes API development easier.
+- Supports Python type hints and request validation.
+2.3 Ollama
+Purpose: Run the LLM locally.
+
+Ollama allows us to download and execute AI models directly on a local computer instead of depending on paid cloud-based AI APIs.
+
+In this project, Ollama provides the interface for communicating with the Qwen model.
+
+Why Ollama?
+- Runs models locally.
+- No paid AI API is required.
+- Provides a local HTTP API.
+- Makes experimentation with open models easier.
+2.4 Qwen 2.5 1.5B
+Purpose: Language model used by the AI agent.
+
+Qwen 2.5 1.5B is a relatively small language model that can understand user instructions and generate responses.
+
+In AgentDesk AI, it is responsible for:
+- Understanding user messages.
+- Identifying the requested operation.
+- Selecting an appropriate tool.
+- Generating responses based on tool results.
+We selected this model because it can run locally with relatively low hardware requirements.
+2.5 MCP – Model Context Protocol
+Purpose: Connect the AI agent with backend tools.
+
+MCP is an open protocol that standardizes how AI applications discover and interact with tools and other resources.
+
+In our project, MCP allows the AI agent to access task and note management functions.
+
+For example, when a user says:
+
+"Create a task called Prepare for interview."
+
+The AI can select the create_task MCP tool and pass the task information to it.
+
+MCP separates the AI agent's decision-making from the actual execution of backend operations.
+2.6 SQLite
+Purpose: Database management.
+
+SQLite stores application data locally in a database file called agentdesk.db.
+
+It stores:
+- Tasks.
+- Notes.
+- AI agent activity logs.
+Why SQLite?
+- Lightweight database.
+- No separate database server required.
+- Easy to integrate with Python.
+- Suitable for small applications and prototypes.
+2.7 HTML, CSS and JavaScript
+Purpose: Frontend development.
+- HTML provides the structure of the dashboard.
+- CSS handles the visual appearance and responsive styling.
+- JavaScript handles user interactions and API communication.
+The frontend sends requests to FastAPI and displays the returned information.
+2.8 Other Python modules and packages
+Technology	Purpose
+Requests	Communicates with Ollama's HTTP API
+sqlite3	Connects Python to SQLite
+asyncio	Supports asynchronous execution
+MCP Python SDK	Implements MCP client-server communication
+Uvicorn	Runs the FastAPI application
+Pydantic	Validates API request data
+3. Project Architecture
+The application follows a frontend-backend architecture with an AI agent and an MCP client-server connection.
+Architecture overview
+                USER
+                  |
+                  v
+          FRONTEND DASHBOARD
+          HTML + CSS + JS
+                  |
+                  v
+             FASTAPI
+             main.py
+                  |
+                  v
+              AI AGENT
+              agent.py
+                  |
+                  v
+            OLLAMA API
+                  |
+                  v
+           QWEN 2.5 1.5B
+                  |
+          Tool Selection
+                  |
+                  v
+             MCP CLIENT
+                  |
+             MCP STDIO
+                  |
+                  v
+             MCP SERVER
+            mcp_server.py
+                  |
+                  v
+             TOOLS.PY
+                  |
+                  v
+               SQLITE
+             database.py
+                  |
+          Tasks / Notes /
+           Activity Logs
+
+
+Explanation of the architecture
+1. The user enters a message through the frontend dashboard.
+2. JavaScript sends the message to the FastAPI backend.
+3. FastAPI receives the message through the /chat endpoint.
+4. The backend passes the message to the AI agent.
+5. The AI agent communicates with the Qwen model through Ollama.
+6. The model understands the instruction and decides whether a tool is required.
+7. The MCP client communicates with the MCP server using standard input/output (stdio).
+8. The MCP server exposes the available tools.
+9. The selected tool executes the requested operation through the Python functions.
+10. The database is updated when necessary.
+11. The tool result is returned to the AI agent.
+12. The AI generates a response and sends it back to the frontend.
+Important interview point:
+
+The LLM does not directly execute database queries. It selects a tool and supplies arguments. The backend tool performs the actual operation.
+4. Project Folder Structure
+AgentDesk-AI/
+│
+├── backend/
+│   ├── agent.py
+│   ├── database.py
+│   ├── main.py
+│   ├── mcp_server.py
+│   ├── tools.py
+│   ├── test_mcp_client.py
+│   └── requirements.txt
+│
+├── frontend/
+│   └── index.html
+│
+├── .gitignore
+└── README.md
+
+
+Let's understand every file.
+4.1 main.py
+This is the main entry point of the FastAPI backend.
+
+Responsibilities:
+- Creates the FastAPI application.
+- Configures CORS middleware.
+- Defines API endpoints.
+- Receives user messages.
+- Calls the AI agent.
+- Retrieves tasks, notes, and activity logs.
+- Serves the frontend dashboard.
+Important endpoints:
+Endpoint	Method	Purpose
+/	GET	Checks backend status
+/chat	POST	Sends messages to the AI agent
+/tasks	GET	Retrieves tasks
+/notes	GET	Retrieves notes
+/activity	GET	Retrieves agent activity logs
+/app	GET	Opens the frontend dashboard
+4.2 agent.py
+This is the core AI agent implementation.
+
+It connects the LLM with MCP tools.
+
+Responsibilities:
+- Communicates with Ollama.
+- Uses the Qwen 2.5 model.
+- Establishes an MCP client connection.
+- Retrieves available MCP tools.
+- Converts MCP tool definitions into the format expected by Ollama.
+- Sends user messages to the model.
+- Processes tool calls requested by the model.
+- Executes the requested MCP tools.
+- Sends tool results back to the model.
+- Logs successful tool activity.
+Why is this file important?
+
+Without the agent implementation, the application would simply be a conventional task management application.
+
+The agent provides the natural-language interaction and tool-selection capability.
+4.3 mcp_server.py
+This file implements the MCP server.
+
+It registers the tools that the AI agent can access.
+
+The server exposes seven tools:
+1. create_task
+2. get_all_tasks
+3. find_task
+4. mark_task_completed
+5. remove_task
+6. create_note
+7. get_all_notes
+The MCP server receives tool requests and executes the corresponding Python functions.
+4.4 tools.py
+This file contains the actual business logic.
+
+It defines functions for:
+- Adding tasks.
+- Listing tasks.
+- Searching tasks by title.
+- Completing tasks.
+- Deleting tasks.
+- Creating notes.
+- Listing notes.
+These functions interact with SQLite.
+
+Difference between mcp_server.py and tools.py:
+
+mcp_server.py exposes functions as MCP tools.
+
+tools.py contains the actual implementation of those functions.
+4.5 database.py
+This file manages the SQLite database connection and database operations related to initialization and activity logging.
+
+It includes:
+- Database connection management.
+- Table creation.
+- Agent activity logging.
+The database contains three main tables:
+
+Tasks table
+
+Stores task information.
+Column	Purpose
+id	Unique task identifier
+title	Task title
+description	Task description
+status	Pending or completed
+created_at	Creation timestamp
+Notes table
+
+Stores user notes.
+Column	Purpose
+id	Unique note identifier
+title	Note title
+content	Note content
+created_at	Creation timestamp
+Agent_logs table
+
+Stores the AI agent's tool activity.
+Column	Purpose
+id	Unique log identifier
+user_message	Original user request
+tool_name	Executed tool
+tool_result	Result returned by the tool
+created_at	Activity timestamp
+4.6 test_mcp_client.py
+This file tests MCP client-server communication.
+
+It connects to the MCP server, retrieves the available tools, and tests selected tools such as:
+- get_all_tasks
+- find_task
+It helps verify that the MCP server is exposing tools correctly.
+4.7 frontend/index.html
+This file contains the complete frontend dashboard.
+
+It includes:
+- AI Assistant section.
+- Task management display.
+- Notes display.
+- Activity Logs section.
+- Sidebar navigation.
+- Chat interface.
+- API integration using JavaScript.
+5. How the AI Agent Works
+This is one of the most important sections for your interview.
+
+Let's understand the process with an example.
+
+User input:
+
+"Create a task called Prepare for AI interview."
+Step 1: User sends a message
+The user enters the instruction in the frontend chat interface.
+
+JavaScript sends a POST request to the /chat endpoint.
+Step 2: FastAPI receives the request
+The /chat endpoint receives the message and calls the run_agent() function.
+Step 3: Agent communicates with Ollama
+The AI agent sends the user message to the Ollama API.
+
+The selected model is:
+
+qwen2.5:1.5b
+
+The model processes the natural-language instruction.
+Step 4: Model selects a tool
+The model identifies that the user wants to create a task.
+
+It selects the create_task tool and generates the required arguments.
+
+Conceptually, the tool call looks like this:
+{
+    "name": "create_task",
+    "arguments": {
+        "title": "Prepare for AI interview",
+        "description": ""
+    }
+}
+
+
+This is an illustrative example of the tool call structure.
+Step 5: MCP client communicates with MCP server
+The MCP client sends the tool request to the MCP server using stdio communication.
+
+The server identifies the requested tool.
+Step 6: Tool executes
+The MCP server calls the corresponding function in tools.py.
+
+The function inserts the task into SQLite.
+Step 7: Result returns to the AI agent
+The tool returns the execution result.
+
+The AI agent sends that result back to the Qwen model.
+Step 8: AI generates the final response
+The model generates a natural-language response based on the actual tool result.
+
+For example:
+
+"Your task 'Prepare for AI interview' has been created successfully."
+
+The response is returned to the frontend and displayed in the chat.
+
+Key concept: This is called AI tool calling or function calling.
+
+The model decides which tool to use, while the application executes that tool.
+6. What Is MCP and Why Did We Use It?
+This is a likely interview question because MCP is an important part of this project.
+What is MCP?
+MCP stands for Model Context Protocol.
+
+It is an open protocol that provides a standardized way for AI applications to connect with external tools, resources, and services.
+Why did we use MCP?
+Without MCP, we could directly write Python functions and call them from the AI agent.
+
+However, MCP provides a standardized client-server approach for exposing and discovering tools.
+
+In AgentDesk AI:
+- The MCP server exposes task and note operations.
+- The MCP client discovers and calls those tools.
+- The AI agent uses the model's tool-calling capability to decide which tool to invoke.
+What is the difference between MCP client and MCP server?
+MCP Client:
+
+The client connects to the MCP server, discovers available tools, and sends tool requests.
+
+MCP Server:
+
+The server exposes tools and handles requests to execute them.
+What is stdio communication?
+Stdio means standard input and standard output.
+
+In this project, the MCP server is launched as a separate process using Python. The MCP client communicates with it through stdin and stdout instead of using a network HTTP endpoint.
+Why not directly connect the LLM to SQLite?
+Because the LLM should not have unrestricted database access.
+
+Using MCP tools provides a controlled interface. The agent can access only the operations exposed by the server.
+7. Database Management
+AgentDesk AI uses SQLite for persistent storage.
+
+When the application starts, the database initialization function creates the required tables if they don't already exist.
+
+When a task or note is created:
+1. The appropriate Python function is called.
+2. A database connection is established.
+3. An SQL INSERT query is executed.
+4. The transaction is committed.
+5. The connection is closed.
+When information is retrieved:
+1. The database connection is established.
+2. A SELECT query is executed.
+3. The results are fetched.
+4. The results are converted into Python dictionaries.
+5. The connection is closed.
+The project uses SQLite's sqlite3 module, so an additional database server is unnecessary.
+8. Main Features
+Feature 1: AI Assistant
+Users can interact with the Qwen-powered assistant using natural language.
+Feature 2: Task Management
+Users can:
+- Create tasks.
+- View all tasks.
+- Search for a task by title.
+- Mark tasks as completed.
+- Delete tasks.
+Feature 3: Notes Management
+Users can:
+- Create notes.
+- View saved notes.
+Feature 4: Activity Logs
+The application records successful AI tool executions.
+
+It helps track which tool was called and what result it returned.
+Feature 5: Dashboard
+The dashboard provides a central interface for interacting with the AI assistant and viewing tasks, notes, and activity logs.
+9. How to Run the Project
+If an interviewer asks how the project runs locally, explain:
+
+Prerequisites:
+- Python 3.11
+- Ollama
+- Qwen 2.5 1.5B model
+- Required Python packages
+Installation:
+
+Step 1: Clone the GitHub repository.
+git clone https://github.com/Dhayapradeep/AgentDesk-AI.git
+cd AgentDesk-AI
+
+
+Step 2: Create a virtual environment.
+python -m venv venv
+
+
+Step 3: Activate the environment.
+.\venv\Scripts\Activate.ps1
+
+
+Step 4: Install dependencies.
+pip install -r backend/requirements.txt
+
+
+Step 5: Download the Qwen model.
+ollama pull qwen2.5:1.5b
+
+
+Step 6: Start the FastAPI server.
+python -m uvicorn main:app --reload --app-dir backend
+
+
+Step 7: Open the application.
+http://127.0.0.1:8000/app
+
+
+10. How to Explain the Project in an Interview
+This section is especially important. Don't simply memorize the technical documentation. Understand the flow and explain it naturally.
+30-second explanation
+"AgentDesk AI is a local AI-powered productivity assistant that I developed using Python, FastAPI, Ollama, Qwen 2.5, MCP, and SQLite.
+
+It allows users to manage tasks and notes through natural-language conversations.
+
+I integrated an LLM with MCP so that the AI can identify the user's intent, select the appropriate tool, and execute operations through the backend.
+
+I also developed a web dashboard using HTML, CSS, and JavaScript to interact with the assistant and display the stored information."
+2-minute explanation
+"One of my projects is AgentDesk AI, an AI-powered productivity assistant.
+
+The main objective was to build an AI agent that could understand natural-language instructions and perform real operations instead of simply generating text.
+
+For the backend, I used Python and FastAPI. I integrated Ollama with the Qwen 2.5 1.5B model to run the language model locally without depending on paid AI APIs.
+
+The most important part of this project is MCP integration.
+
+I implemented an MCP server that exposes seven tools for task and note management. The AI agent acts as an MCP client. It discovers the available tools, provides their definitions to the LLM, and processes the tool calls generated by the model.
+
+For example, when a user asks the assistant to create a task, the model identifies the appropriate tool, generates the arguments, and the MCP server executes the corresponding Python function.
+
+I used SQLite to store tasks, notes, and activity logs.
+
+On the frontend, I created a dashboard using HTML, CSS, and JavaScript. It communicates with FastAPI through REST API endpoints.
+
+This project helped me understand how LLMs, tool calling, MCP, backend APIs, and databases can work together to build an AI agent application."
+11. Technical Interview Questions and Answers
+These are questions you should prepare for based on your actual implementation.
+Q1. What is the difference between an AI chatbot and an AI agent?
+Answer:
+
+An AI chatbot mainly responds to user messages by generating text.
+
+An AI agent can understand a user's goal, decide what action is required, use tools, and perform operations.
+
+In my project, the AI assistant does more than generate responses. It can select MCP tools to create, search, complete, and delete tasks.
+Q2. What is an LLM?
+Answer:
+
+LLM stands for Large Language Model.
+
+It is a type of AI model trained on large amounts of text data to understand and generate human language.
+
+In my project, I used Qwen 2.5 1.5B as the language model.
+Q3. Why did you use Qwen instead of OpenAI API?
+Answer:
+
+I wanted to develop a project without depending on paid AI APIs.
+
+Qwen 2.5 1.5B can run locally using Ollama. This helped me reduce development costs and experiment with AI agent functionality.
+Q4. What is the difference between Ollama and Qwen?
+Answer:
+
+Qwen is the language model.
+
+Ollama is the platform that allows me to download, run, and communicate with that model locally.
+Q5. What is tool calling?
+Answer:
+
+Tool calling is a capability where an LLM identifies that an external function is required and generates a structured request containing the tool name and arguments.
+
+The application executes the requested function and provides its result back to the model.
+Q6. Does the LLM directly execute Python functions?
+Answer:
+
+No. The LLM generates a tool call with the required arguments.
+
+The application receives that tool call, invokes the corresponding MCP tool, and executes the actual Python function.
+Q7. What is the difference between REST API and MCP?
+Answer:
+
+REST is an architectural style commonly used for communication between web applications and backend services.
+
+MCP is a protocol designed to standardize how AI applications discover and interact with tools and resources.
+
+In my project, REST APIs connect the frontend with FastAPI, while MCP connects the AI agent with backend tools.
+Q8. Why did you use FastAPI?
+Answer:
+
+I used FastAPI because it is lightweight, easy to implement, supports asynchronous programming, and automatically generates API documentation.
+
+It also made it convenient to expose endpoints for frontend communication.
+Q9. Why did you use SQLite instead of MySQL?
+Answer:
+
+I selected SQLite because this was a small local application.
+
+It doesn't require a separate database server, is lightweight, and integrates directly with Python.
+
+For a larger application involving multiple users and concurrent database workloads, I would consider PostgreSQL or MySQL.
+Q10. What is CORS?
+Answer:
+
+CORS stands for Cross-Origin Resource Sharing.
+
+It is a browser security mechanism that controls whether a frontend from one origin can access resources from another origin.
+
+I configured CORS middleware in FastAPI to allow frontend-backend communication.
+Q11. What is the purpose of Uvicorn?
+Answer:
+
+Uvicorn is an ASGI server used to run the FastAPI application.
+
+It listens for incoming HTTP requests and passes them to the application.
+Q12. What is the purpose of Pydantic?
+Answer:
+
+Pydantic is used for data validation and parsing.
+
+In my project, it is used with FastAPI to define and validate incoming request data, such as the chat message.
+Q13. What happens if the AI selects the wrong tool?
+Answer:
+
+The agent executes the tool requested by the model, so incorrect tool selection is a possible limitation.
+
+A production implementation could improve this with stricter tool descriptions, argument validation, permission checks, and confirmation before destructive operations.
+Q14. How does the application maintain activity logs?
+Answer:
+
+After a successful MCP tool call, the agent calls a logging function in database.py.
+
+That function inserts the original user message, tool name, and tool result into the agent_logs table.
+
+The frontend retrieves the latest activity records through the /activity endpoint.
+Q15. What is the role of requirements.txt?
+Answer:
+
+It contains the Python package dependencies required by the project.
+
+Instead of installing each package individually, another developer can install the dependencies using:
+pip install -r backend/requirements.txt
+
+
+Q16. What is the difference between synchronous and asynchronous programming?
+Answer:
+
+In synchronous programming, operations execute sequentially, and a function generally waits for an operation to finish before continuing.
+
+In asynchronous programming, an operation can yield control while waiting, allowing other work to proceed.
+
+My project uses asynchronous operations for MCP communication and agent execution.
+Q17. What is the difference between a database and an API?
+Answer:
+
+A database stores and manages application information.
+
+An API provides a defined interface through which applications communicate and access functionality or data.
+
+In my project, FastAPI exposes endpoints, and SQLite stores the information.
+12. Challenges Faced During Development
+Interviewers often ask about development challenges because they want to understand your actual contribution.
+
+Here are the important challenges from this project.
+Challenge 1: Integrating the LLM with MCP
+Connecting a language model with external tools was one of the main technical challenges.
+
+I had to understand how the model generates tool calls and how the MCP client communicates with the MCP server.
+
+How I solved it:
+
+I implemented an MCP client that discovers available tools and passes their definitions to Ollama. The agent then processes tool calls and returns execution results to the model.
+Challenge 2: MCP client-server communication
+The AI agent and MCP server operate as separate processes.
+
+How I solved it:
+
+I used the MCP Python SDK and stdio transport to establish communication between the client and server.
+Challenge 3: Local AI model integration
+I wanted to avoid paid API dependencies.
+
+How I solved it:
+
+I installed Ollama and downloaded Qwen 2.5 1.5B. I then integrated the model through Ollama's local HTTP API.
+Challenge 4: Database integration
+The AI agent needed to perform real task and note operations.
+
+How I solved it:
+
+I created separate database and tool modules so that the actual operations could be executed through Python functions.
+Challenge 5: Python virtual environment configuration
+During development, I encountered problems where the terminal was using the wrong Python virtual environment.
+
+How I solved it:
+
+I created and used a dedicated virtual environment inside the AgentDesk-AI project and verified the Python executable path before installing dependencies and running the backend.
+13. Limitations and Future Improvements
+Be honest about the current project scope. This is important in technical interviews.
+Current limitations
+1. The project focuses on task and note management rather than general-purpose AI assistance.
+2. It uses a relatively small local model, which may not understand complex instructions reliably.
+3. It does not implement persistent conversational memory.
+4. It is a local single-user application rather than a production multi-user system.
+5. It does not implement authentication or role-based access control.
+6. Activity logging focuses on successful tool executions.
+7. The application does not have advanced error recovery or human approval workflows for destructive actions.
+Possible future improvements
+- Add conversational memory.
+- Implement user authentication.
+- Add support for multiple users.
+- Integrate additional MCP servers.
+- Add document and PDF analysis.
+- Add a web-search tool.
+- Implement human confirmation before deleting data.
+- Improve error handling and monitoring.
+- Add automated unit and integration tests.
+- Deploy the application to a cloud environment.
+14. Important Concepts to Revise Before the Interview
+Don't spend all your preparation time memorizing this document. Make sure you understand these concepts.
+Topic	What you should understand
+Python	Functions, classes, modules, exceptions, async/await
+FastAPI	Routes, HTTP methods, request models, CORS
+REST API	GET, POST, PUT, DELETE
+LLM	What it is and how it generates responses
+Ollama	Local model execution
+Qwen	Language model used in the project
+Tool calling	How models request external functions
+MCP	Client, server, tools, stdio
+SQLite	Tables, CRUD, SQL queries
+JavaScript	Fetch API, async/await, DOM manipulation
+Git	Commit, push, repository, .gitignore
+15. Final Interview Preparation: Questions About Your Contribution
+Q. Did you build this project yourself?
+
+Suggested answer:
+
+"I developed the application by integrating the frontend, Python backend, local language model, MCP tools, and SQLite database. I implemented the MCP client-server communication, AI tool-calling workflow, backend APIs, and dashboard."
+
+Q. Which part of the project are you most confident about?
+
+Suggested answer:
+
+"I'm most confident about the AI agent and MCP integration. I understood how to expose backend functions as MCP tools, discover those tools through the client, and allow the LLM to select and invoke them based on user instructions."
+
+Q. What did you learn from this project?
+
+Suggested answer:
+
+"This project helped me understand the practical implementation of AI agents. I learned how to integrate a local LLM using Ollama, implement tool calling, communicate through MCP, build backend APIs using FastAPI, and connect AI-generated actions with a database."
+
+Q. If you had more time, what would you improve?
+
+Suggested answer:
+
+"I would improve the agent's reliability by adding persistent conversational memory, better tool-selection validation, and confirmation mechanisms for sensitive operations. I would also add authentication and automated testing."
+16. Your most important takeaway
+Remember this core explanation:
+
+AgentDesk AI is not simply a chatbot and not just a task management application.
+
+It is a small AI agent application in which:
+- Qwen understands the user's instruction.
+- Ollama runs the model locally.
+- The AI agent manages the model interaction and tool-calling workflow.
+- MCP provides the standardized connection to tools.
+- FastAPI connects the frontend with the backend.
+- Python tools perform the actual operations.
+- SQLite stores the data.
+- JavaScript connects the dashboard with the backend.
